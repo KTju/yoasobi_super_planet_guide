@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>2027 YOASOBI 超惑星 歌單互動速記指南</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -1791,8 +1792,35 @@
       mastered: {},
       stepChecks: {},
       customLyrics: {},
-      ytUrls: {},
+      ytUrls: {
+        1: "3eytpBOkOFA",  // 祝福
+        2: "Jj1_mfUzjOs",  // UNDEAD
+        3: "dy90tA3TT1c",  // 怪物
+        4: "wJQ9ig_d8yY",  // 大正浪漫
+        5: "GuIkxXiVHps",  // 劇上
+        6: "K52lKbQymHg",  // KILLA
+        7: "ZfR_FP_7w00",  // PLAYERS
+        8: "mnta9Pp2LqA",  // ラブレター
+        9: "VyvhvlYvRnc",  // 優しい彗星
+        10: "tWqZxTAy7rU", // BABY
+        11: "vcGbefQBvJ4", // アンコール
+        12: "EjaQdBcF6K4", // オリオン
+        13: "OIBODIPC_8Y", // 勇者
+        14: "ZSr3P-Rn6x0", // HEART BEAT
+        15: "sAuEeM_6zpk", // あの夢をなぞって
+        16: "0yoM7ETNPIY", // セブンティーン
+        17: "ZRtdQ81jPUQ", // アイドル
+        18: "Av3xaZkVpJs", // アドベンチャー
+        19: "8g_WW9io7qY", // ツバメ
+        20: "qwYhKlY4Tx0", // 咲き誇れ
+        21: "evtoG-4dLM4", // Watch me!
+        22: "Y4nEEZwckuU", // 群青
+        23: "x8VYWazR5mE"  // 夜に駆ける
+      },
       ytTimes: {},
+      embedStartSec: null,
+      embedAutoplay: false,
+      showEmbed: true,
       showCustomEditor: false
     };
 
@@ -1853,7 +1881,7 @@
       if (saved.mastered) state.mastered = saved.mastered;
       if (saved.stepChecks) state.stepChecks = saved.stepChecks;
       if (saved.customLyrics) state.customLyrics = { ...state.customLyrics, ...saved.customLyrics };
-      if (saved.ytUrls) state.ytUrls = saved.ytUrls;
+      if (saved.ytUrls) state.ytUrls = { ...state.ytUrls, ...saved.ytUrls };
       if (saved.ytTimes) state.ytTimes = saved.ytTimes;
     } catch (_) {}
 
@@ -2018,6 +2046,8 @@
           state.cardIdx = 0;
           state.cardFlipped = false;
           state.cardOrder = null;
+          state.embedStartSec = null;
+          state.embedAutoplay = false;
           state.showCustomEditor = false;
           if (state.quizScope === "song") state.quizPool = [];
           renderSidebar();
@@ -2141,18 +2171,29 @@
         const savedYtInput = state.ytUrls[song.id] || "";
         const savedYtId = extractYtId(savedYtInput);
         const songTimes = state.ytTimes[song.id] || {};
+        const embedParams = new URLSearchParams({ rel: "0", playsinline: "1" });
+        if (location.protocol.startsWith("http")) embedParams.set("origin", location.origin);
+        if (state.embedStartSec !== null) embedParams.set("start", String(state.embedStartSec));
+        if (state.embedAutoplay) embedParams.set("autoplay", "1");
+        const embedSrc = savedYtId ? `https://www.youtube.com/embed/${savedYtId}?${embedParams.toString()}` : "";
         bodyHtml = `
           <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
               <div class="text-xs text-[var(--muted-foreground)]">
                 ${state.onlyEssential && hasEssential
                   ? `已篩選 <strong>${displayLines.length} / ${song.lyrics.length}</strong> 段必背精華（副歌・橋段・大合唱・尾聲）。`
-                  : `關閉「中文」可點擊單段揭曉翻譯；貼上 YouTube 網址與秒數，每段都能直接跳播原曲！`}
+                  : `關閉「中文」可點擊單段揭曉翻譯；綁定 YouTube 網址後即可直接在網頁內播放與跳段！`}
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 transition-colors">
-                  ▶ YouTube 播放整首
-                </a>
+                ${savedYtId ? `
+                  <button id="toggle-embed" type="button" class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer transition-colors">
+                    ${state.showEmbed ? '▼ 收合播放器' : '▶ 顯示播放器'}
+                  </button>
+                ` : `
+                  <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 transition-colors">
+                    ↗ 搜尋此首 YouTube
+                  </a>
+                `}
                 <button id="toggle-essential" type="button" class="px-3 py-1 text-xs font-medium rounded-lg border border-[var(--border)] cursor-pointer ${state.onlyEssential ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] text-[var(--foreground)]'}">
                   只看必背 ${state.onlyEssential ? 'ON' : 'OFF'}
                 </button>
@@ -2165,24 +2206,43 @@
               </div>
             </div>
 
-            <!-- YouTube Source URL Bar (for exact paragraph timestamp jumps) -->
-            <div class="p-3 rounded-lg bg-[var(--secondary)]/60 border border-[var(--border)] space-y-2 text-xs">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-semibold text-[var(--foreground)] shrink-0">🎬 綁定此首 YouTube 網址：</span>
-                <input id="yt-url-input" type="text" value="${escapeHtml(savedYtInput)}" placeholder="貼上 MV 或音源網址（例如 https://youtu.be/...）即可精準跳到各段秒數" class="flex-1 min-w-[200px] px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
-                <button id="yt-url-save" type="button" class="px-3 py-1 font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">儲存</button>
-                ${savedYtId ? `<span class="text-[var(--success)] font-semibold">✓ 已綁定</span>` : `<span class="text-[var(--muted-foreground)]">未綁定時點 ▶ YT 會自動搜尋</span>`}
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
-                <span>在各段右側填入時間（如 <code class="font-mono">0:45</code> 或 <code class="font-mono">1:23</code>）自動儲存，點 <strong>▶ YT</strong> 直接空降該句！</span>
-                <span class="flex items-center gap-1">
-                  輔音朗讀：
-                  ${[{r:0.65,l:"0.65x"},{r:0.85,l:"0.85x"},{r:1.0,l:"1.0x"}].map(opt => `
-                    <button type="button" data-rate="${opt.r}" class="rate-btn px-1.5 py-0.5 rounded border cursor-pointer ${Math.abs(state.speechRate - opt.r) < 0.01 ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">${opt.l}</button>
-                  `).join("")}
-                </span>
-              </div>
+            <!-- Compact Player Tip & Speech Rate Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--secondary)]/60 text-xs text-[var(--muted-foreground)]">
+              <span>已內建官方 MV！可直接播放，或於各段右側填 <code class="font-mono">mm:ss</code> 點 <strong>▶ 播放</strong> 精準跳段。</span>
+              <span class="flex items-center gap-1">
+                漢字朗讀：
+                ${[{r:0.65,l:"0.65x"},{r:0.85,l:"0.85x"},{r:1.0,l:"1.0x"}].map(opt => `
+                  <button type="button" data-rate="${opt.r}" class="rate-btn px-1.5 py-0.5 rounded border cursor-pointer ${Math.abs(state.speechRate - opt.r) < 0.01 ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">${opt.l}</button>
+                `).join("")}
+              </span>
             </div>
+
+            <!-- Embedded In-Page Sticky YouTube Player (auto-hides broken iframe on file://) -->
+            ${savedYtId && state.showEmbed ? (location.protocol === 'file:' ? `
+              <div id="yt-sticky-wrap" class="sticky top-2 z-20 rounded-xl border border-[var(--border)] bg-[var(--card)]/95 backdrop-blur p-3 shadow-md flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="space-y-0.5">
+                  <div class="font-semibold text-[var(--foreground)]">🎬 已綁定官方 MV（發布到 GitHub Pages 或透過 .bat 開啟時，此處會自動顯示內嵌播放器）</div>
+                  <div class="text-[var(--muted-foreground)]">目前為本機 <code class="font-mono">file://</code> 雙擊開啟，YouTube 限制無法內嵌，已為您隱藏錯誤框。</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button id="yt-popout-btn" type="button" class="px-3 py-1.5 font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">↗ 浮動小窗播放</button>
+                  <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">新分頁開啟</a>
+                </div>
+              </div>
+            ` : `
+              <div id="yt-sticky-wrap" class="sticky top-2 z-20 rounded-xl overflow-hidden border border-[var(--border)] bg-black/95 shadow-xl">
+                <div class="w-full h-[180px] sm:h-[220px]">
+                  <iframe id="yt-embed-frame" class="w-full h-full" src="${embedSrc}" title="${escapeHtml(song.title)}" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <div class="px-3 py-1.5 bg-[var(--secondary)] text-xs flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
+                  <span id="yt-status-label">${state.embedStartSec !== null ? `目前從 <strong>${Math.floor(state.embedStartSec / 60)}:${String(state.embedStartSec % 60).padStart(2, '0')}</strong> 開始播放` : '播放器已固定置頂，捲動看歌詞也不會不見！'}</span>
+                  <div class="flex items-center gap-3">
+                    <button id="yt-popout-btn" type="button" class="underline font-semibold text-[var(--primary)] cursor-pointer">↗ 浮動小窗</button>
+                    <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">新分頁開啟</a>
+                  </div>
+                </div>
+              </div>
+            `) : ''}
 
             <div id="lyrics-lines" class="space-y-3 ${state.showFurigana ? '' : 'hide-furigana'} ${state.showZh ? '' : 'hide-zh'}">
               ${displayLines.map((line, i) => {
@@ -2190,8 +2250,8 @@
                 const ess = isEssentialPart(line.part);
                 const isSpeaking = state.speakingIdx === i;
                 const tVal = songTimes[origIdx] || "";
-                const lineYtUrl = getYtUrl(song, tVal);
-                const hasTime = savedYtId && parseTimeToSec(tVal) !== null;
+                const sec = parseTimeToSec(tVal);
+                const hasTime = savedYtId && sec !== null;
                 return `
                 <div class="p-3.5 rounded-lg bg-[var(--background)] border ${isSpeaking ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/30' : (ess ? 'border-[var(--primary)]/50' : 'border-[var(--border)]')} space-y-1.5 transition-all">
                   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2201,9 +2261,15 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                       <input type="text" data-time-idx="${origIdx}" value="${escapeHtml(tVal)}" placeholder="mm:ss" title="輸入這段在 YouTube 的開始時間（例如 1:23）" class="yt-time-input w-[58px] px-1.5 py-0.5 text-xs font-mono text-center rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
-                      <a href="${lineYtUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-600 text-white hover:bg-rose-700 transition-colors" title="${hasTime ? `跳轉至 YouTube ${tVal}` : '前往 YouTube 播放此曲'}">
-                        ▶ YT${hasTime ? ` ${escapeHtml(tVal)}` : ''}
-                      </a>
+                      ${savedYtId ? `
+                        <button type="button" data-jump-sec="${sec !== null ? sec : 0}" class="yt-jump-btn inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-600 text-white hover:bg-rose-700 cursor-pointer transition-colors" title="直接在本頁播放器跳轉播放">
+                          ▶ 播放${hasTime ? ` ${escapeHtml(tVal)}` : ''}
+                        </button>
+                      ` : `
+                        <a href="${getYtUrl(song, tVal)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-600 text-white hover:bg-rose-700 transition-colors" title="先在上方綁定 YouTube 網址即可本頁直接播放">
+                          ▶ 找影片
+                        </a>
+                      `}
                       <button type="button" data-speak-idx="${i}" class="speak-btn px-2 py-0.5 text-xs font-medium rounded-full border cursor-pointer transition-colors ${isSpeaking ? 'bg-[var(--accent)] text-white border-transparent' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--accent)]'}" title="用瀏覽器語音確認漢字發音">
                         ${isSpeaking ? '■' : '🔊'}
                       </button>
@@ -2464,10 +2530,48 @@
         btn.addEventListener("click", () => { state.speechRate = Number(btn.dataset.rate); renderDetail(); });
       });
 
+      const tEmbedBtn = document.getElementById("toggle-embed");
+      if (tEmbedBtn) tEmbedBtn.addEventListener("click", () => { state.showEmbed = !state.showEmbed; renderDetail(); });
+
+      const popoutBtn = document.getElementById("yt-popout-btn");
+      if (popoutBtn) popoutBtn.addEventListener("click", () => {
+        const vid = extractYtId(state.ytUrls[song.id] || "");
+        const sec = state.embedStartSec !== null ? `&t=${state.embedStartSec}s` : "";
+        const url = vid ? `https://www.youtube.com/watch?v=${vid}${sec}` : getYtUrl(song);
+        window.open(url, "yt_mini_player", "width=480,height=340,resizable=yes,scrollbars=no");
+      });
+
+      container.querySelectorAll(".yt-jump-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sec = Number(btn.dataset.jumpSec) || 0;
+          state.embedStartSec = sec;
+          state.embedAutoplay = true;
+          const vid = extractYtId(state.ytUrls[song.id] || "");
+          if (location.protocol === "file:") {
+            const url = vid ? `https://www.youtube.com/watch?v=${vid}&t=${sec}s` : getYtUrl(song);
+            window.open(url, "yt_mini_player", "width=480,height=340,resizable=yes,scrollbars=no");
+            return;
+          }
+          if (!state.showEmbed) {
+            state.showEmbed = true;
+            renderDetail();
+            return;
+          }
+          const frame = document.getElementById("yt-embed-frame");
+          if (frame && vid) {
+            const p = new URLSearchParams({ rel: "0", playsinline: "1", start: String(sec), autoplay: "1" });
+            if (location.protocol.startsWith("http")) p.set("origin", location.origin);
+            frame.src = `https://www.youtube.com/embed/${vid}?${p.toString()}`;
+            const lbl = document.getElementById("yt-status-label");
+            if (lbl) lbl.innerHTML = `目前從 <strong>${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}</strong> 開始播放`;
+          }
+        });
+      });
+
       const ytSaveBtn = document.getElementById("yt-url-save");
       if (ytSaveBtn) ytSaveBtn.addEventListener("click", () => {
         const val = document.getElementById("yt-url-input").value.trim();
-        if (val) state.ytUrls[song.id] = val;
+        if (val) { state.ytUrls[song.id] = val; state.showEmbed = true; state.embedStartSec = null; state.embedAutoplay = false; }
         else delete state.ytUrls[song.id];
         saveProgress();
         renderDetail();
