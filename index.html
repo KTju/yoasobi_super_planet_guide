@@ -1921,6 +1921,8 @@
       state.quizDone = false;
     }
 
+    const YT_TIMES_VERSION = 2;
+
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       if (saved.mastered) state.mastered = saved.mastered;
@@ -1935,11 +1937,20 @@
         state.ytUrls = mergedUrls;
       }
       if (saved.ytTimes && typeof saved.ytTimes === "object") {
+        const isLegacy = Number(saved.ytTimesVer || 0) < YT_TIMES_VERSION;
         Object.keys(saved.ytTimes).forEach(sid => {
           const savedSongTimes = saved.ytTimes[sid];
-          if (savedSongTimes && typeof savedSongTimes === "object") {
-            state.ytTimes[sid] = { ...(state.ytTimes[sid] || {}), ...savedSongTimes };
-          }
+          if (!savedSongTimes || typeof savedSongTimes !== "object") return;
+          const base = { ...(state.ytTimes[sid] || {}) };
+          Object.keys(savedSongTimes).forEach(idxKey => {
+            const rawVal = String(savedSongTimes[idxKey] || "").trim();
+            const sec = parseTimeToSec(rawVal);
+            if (sec === null) return;
+            // Discard bogus 0:00 entries from legacy versions for non-opening sections
+            if (isLegacy && Number(idxKey) > 0 && sec === 0) return;
+            base[idxKey] = rawVal;
+          });
+          state.ytTimes[sid] = base;
         });
       }
     } catch (_) {}
@@ -1951,7 +1962,8 @@
           stepChecks: state.stepChecks,
           customLyrics: state.customLyrics,
           ytUrls: state.ytUrls,
-          ytTimes: state.ytTimes
+          ytTimes: state.ytTimes,
+          ytTimesVer: YT_TIMES_VERSION
         }));
       } catch (_) {}
     }
@@ -2155,6 +2167,7 @@
 
     function destroyYtSync() {
       if (ytSyncTimer) { clearInterval(ytSyncTimer); ytSyncTimer = null; }
+      if (ytSeekFallbackTimer) { clearTimeout(ytSeekFallbackTimer); ytSeekFallbackTimer = null; }
       if (ytPlayer && typeof ytPlayer.destroy === "function") {
         try { ytPlayer.destroy(); } catch (_) {}
       }
@@ -2173,14 +2186,38 @@
         .sort((a, b) => a.sec - b.sec);
     }
 
+    let ytSeekFallbackTimer = null;
+
     function executeSeekAndPlay(sec, origIdx) {
       if (!ytPlayer || !ytPlayerReady) return false;
       const targetSec = Math.max(0, Number(sec) || 0);
-      ytSeekLockUntil = Date.now() + 1400;
-      ytVerifySeekTarget = { sec: targetSec, expiresAt: Date.now() + 4500 };
+      ytSeekLockUntil = Date.now() + 2000;
+      ytVerifySeekTarget = { sec: targetSec, expiresAt: Date.now() + 12000, retries: 0 };
+      if (ytSeekFallbackTimer) { clearTimeout(ytSeekFallbackTimer); ytSeekFallbackTimer = null; }
       try {
-        if (typeof ytPlayer.seekTo === "function") ytPlayer.seekTo(targetSec, true);
-        if (typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+        const st = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+        // When unstarted (-1), ended (0), buffering (3), or cued (5), loadVideoById guarantees starting at targetSec instead of 0:00
+        if ((st === -1 || st === 0 || st === 3 || st === 5) && ytPlayerVid && typeof ytPlayer.loadVideoById === "function") {
+          ytPlayer.loadVideoById({ videoId: ytPlayerVid, startSeconds: targetSec });
+        } else {
+          if (typeof ytPlayer.seekTo === "function") ytPlayer.seekTo(targetSec, true);
+          if (typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+          // Fallback if YouTube ignores seekTo (e.g. player entered buffering or reset to 0:00)
+          ytSeekFallbackTimer = setTimeout(() => {
+            if (!ytPlayer || !ytPlayerReady || !ytVerifySeekTarget || ytVerifySeekTarget.sec !== targetSec) return;
+            const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : 0;
+            const curSt = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+            if (Math.abs(cur - targetSec) > 4 || curSt === 3 || curSt === -1 || curSt === 5) {
+              ytSeekLockUntil = Date.now() + 1800;
+              if (ytPlayerVid && typeof ytPlayer.loadVideoById === "function") {
+                ytPlayer.loadVideoById({ videoId: ytPlayerVid, startSeconds: targetSec });
+              } else if (typeof ytPlayer.seekTo === "function") {
+                ytPlayer.seekTo(targetSec, true);
+                if (typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+              }
+            }
+          }, 1200);
+        }
         setYtStatusMsg("");
         if (origIdx !== undefined && origIdx !== null && !isNaN(origIdx)) {
           state.ytActiveOrigIdx = origIdx;
@@ -2240,9 +2277,11 @@
         const playerVars = {
           rel: 0,
           playsinline: 1,
-          enablejsapi: 1,
-          start: state.embedStartSec !== null ? state.embedStartSec : 0
+          enablejsapi: 1
         };
+        if (state.embedStartSec !== null && state.embedStartSec > 0) {
+          playerVars.start = Math.floor(state.embedStartSec);
+        }
         if (location.origin && location.origin !== "null") {
           playerVars.origin = location.origin;
         }
@@ -2281,14 +2320,25 @@
             },
             onStateChange: (e) => {
               updatePlayPauseBtnUI(e.data);
-              if (e.data === 1 && ytVerifySeekTarget) {
-                const target = ytVerifySeekTarget;
-                ytVerifySeekTarget = null;
-                if (Date.now() <= target.expiresAt) {
-                  const cur = typeof e.target.getCurrentTime === "function" ? e.target.getCurrentTime() : target.sec;
-                  if (Math.abs(cur - target.sec) > 3) {
-                    ytSeekLockUntil = Date.now() + 1000;
-                    try { e.target.seekTo(target.sec, true); } catch (_) {}
+              if (e.data === 1) {
+                if (state.ytRate !== 1.0 && typeof e.target.setPlaybackRate === "function") {
+                  try { e.target.setPlaybackRate(state.ytRate); } catch (_) {}
+                }
+                if (ytVerifySeekTarget) {
+                  const target = ytVerifySeekTarget;
+                  if (Date.now() > target.expiresAt) {
+                    ytVerifySeekTarget = null;
+                  } else {
+                    const cur = typeof e.target.getCurrentTime === "function" ? e.target.getCurrentTime() : target.sec;
+                    if (Math.abs(cur - target.sec) <= 4) {
+                      ytVerifySeekTarget = null;
+                    } else if (target.retries < 2) {
+                      target.retries++;
+                      ytSeekLockUntil = Date.now() + 1400;
+                      try { e.target.seekTo(target.sec, true); } catch (_) {}
+                    } else {
+                      ytVerifySeekTarget = null;
+                    }
                   }
                 }
               }
