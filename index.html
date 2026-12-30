@@ -1763,6 +1763,71 @@
       }
     });
 
+    const DEFAULT_YT_URLS = {
+      1: "3eytpBOkOFA",  // 祝福
+      2: "Jj1_mfUzjOs",  // UNDEAD
+      3: "dy90tA3TT1c",  // 怪物
+      4: "wJQ9ig_d8yY",  // 大正浪漫
+      5: "GuIkxXiVHps",  // 劇上
+      6: "K52lKbQymHg",  // KILLA
+      7: "ZfR_FP_7w00",  // PLAYERS
+      8: "mnta9Pp2LqA",  // ラブレター
+      9: "VyvhvlYvRnc",  // 優しい彗星
+      10: "tWqZxTAy7rU", // BABY
+      11: "vcGbefQBvJ4", // アンコール
+      12: "EjaQdBcF6K4", // オリオン
+      13: "OIBODIPC_8Y", // 勇者
+      14: "ZSr3P-Rn6x0", // HEART BEAT
+      15: "sAuEeM_6zpk", // あの夢をなぞって
+      16: "0yoM7ETNPIY", // セブンティーン
+      17: "ZRtdQ81jPUQ", // アイドル
+      18: "Av3xaZkVpJs", // アドベンチャー
+      19: "qDL3zhB8-MM", // ツバメ (Official MV)
+      20: "qwYhKlY4Tx0", // 咲き誇れ
+      21: "evtoG-4dLM4", // Watch me!
+      22: "Y4nEEZwckuU", // 群青
+      23: "by4SYYWlhEs"  // 夜に駆ける (Official Audio, 可內嵌播放)
+    };
+
+    const BROKEN_YT_ID_MIGRATION = {
+      "8g_WW9io7qY": "qDL3zhB8-MM",
+      "x8VYWazR5mE": "by4SYYWlhEs"
+    };
+
+    const DEFAULT_YT_TIMES = {
+      1:  { 0: "0:01", 1: "0:07", 2: "0:24", 3: "0:35", 4: "0:45", 5: "0:57", 6: "1:05", 7: "1:28", 8: "1:39", 9: "1:52", 10: "2:06", 11: "2:20", 12: "2:46" },
+      2:  { 0: "0:00", 1: "0:07", 2: "0:26", 3: "0:34", 4: "0:44", 5: "0:59", 6: "1:14", 7: "1:27", 8: "1:34", 9: "1:48", 10: "2:06", 11: "2:19", 12: "2:34" },
+      3:  { 0: "0:02", 1: "0:14", 2: "0:24", 3: "0:37", 4: "1:05", 5: "1:17", 6: "1:39", 7: "2:13", 8: "2:32" },
+      4:  { 0: "0:03", 1: "0:18", 2: "0:33", 3: "0:53", 4: "1:22", 5: "1:39", 6: "2:11" },
+      5:  { 0: "0:01", 1: "0:15", 2: "0:36", 3: "0:51", 4: "0:58", 5: "1:34", 6: "2:08", 7: "2:22" },
+      6:  { 0: "0:07", 1: "0:22", 2: "0:36", 3: "0:49", 4: "1:03", 5: "1:17", 6: "1:36", 7: "1:55", 8: "2:10", 9: "2:31" },
+      7:  { 0: "0:00", 1: "0:13", 2: "0:23", 3: "0:47", 4: "1:08", 5: "1:39", 6: "2:02", 7: "2:25", 8: "2:46" },
+      8:  { 0: "0:01", 1: "0:21", 2: "0:49", 3: "1:23", 4: "1:56", 5: "2:30", 6: "2:49", 7: "3:08" },
+      9:  { 0: "0:01", 1: "0:22", 2: "0:43", 3: "1:43", 4: "2:06", 5: "2:29", 6: "2:51", 7: "3:13" },
+      10: { 0: "0:01", 1: "0:17", 2: "0:50", 3: "1:38", 4: "2:12", 5: "2:42", 6: "3:15" },
+      11: { 0: "0:01", 1: "0:27", 2: "1:08", 3: "1:37", 4: "2:18", 5: "2:59", 6: "3:22", 7: "4:09" },
+      12: { 0: "0:01", 1: "0:22", 2: "0:31", 3: "0:52", 4: "1:13", 5: "1:44", 6: "2:13", 7: "2:55" },
+      13: { 0: "0:00", 1: "0:30", 2: "0:48", 3: "1:18", 4: "1:27", 5: "2:04", 6: "2:23" },
+      14: { 0: "0:18", 1: "0:56", 2: "1:19", 3: "2:06", 4: "3:08", 5: "3:55" },
+      15: { 0: "0:01", 1: "0:36", 2: "0:56", 3: "1:18", 4: "2:16", 5: "3:03" },
+      16: { 0: "0:27", 1: "0:48", 2: "1:17", 3: "1:53", 4: "2:26" },
+      17: { 0: "0:01", 1: "0:18", 2: "0:55", 3: "1:18", 4: "1:41", 5: "2:05", 6: "2:45" },
+      18: { 0: "0:00", 1: "0:23", 2: "0:38", 3: "1:08", 4: "2:08", 5: "2:25" },
+      19: { 0: "0:04", 1: "0:22", 2: "0:59", 3: "1:56", 4: "2:32" },
+      20: { 0: "0:05", 1: "0:13", 2: "0:33", 3: "0:52", 4: "2:21", 5: "2:43" },
+      21: { 0: "0:01", 1: "0:41", 2: "0:59", 3: "1:39", 4: "2:09" },
+      22: { 0: "0:01", 1: "0:26", 2: "0:39", 3: "1:16", 4: "2:08", 5: "3:03" },
+      23: { 0: "0:02", 1: "0:31", 2: "1:01", 3: "1:15", 4: "1:58", 5: "2:41", 6: "3:12" }
+    };
+
+    function cloneDefaultYtTimes() {
+      const out = {};
+      Object.keys(DEFAULT_YT_TIMES).forEach(k => {
+        out[k] = { ...DEFAULT_YT_TIMES[k] };
+      });
+      return out;
+    }
+
     // State
     const STORAGE_KEY = "yoasobi_super_planet_progress_v1";
     let state = {
@@ -1792,32 +1857,8 @@
       mastered: {},
       stepChecks: {},
       customLyrics: {},
-      ytUrls: {
-        1: "3eytpBOkOFA",  // 祝福
-        2: "Jj1_mfUzjOs",  // UNDEAD
-        3: "dy90tA3TT1c",  // 怪物
-        4: "wJQ9ig_d8yY",  // 大正浪漫
-        5: "GuIkxXiVHps",  // 劇上
-        6: "K52lKbQymHg",  // KILLA
-        7: "ZfR_FP_7w00",  // PLAYERS
-        8: "mnta9Pp2LqA",  // ラブレター
-        9: "VyvhvlYvRnc",  // 優しい彗星
-        10: "tWqZxTAy7rU", // BABY
-        11: "vcGbefQBvJ4", // アンコール
-        12: "EjaQdBcF6K4", // オリオン
-        13: "OIBODIPC_8Y", // 勇者
-        14: "ZSr3P-Rn6x0", // HEART BEAT
-        15: "sAuEeM_6zpk", // あの夢をなぞって
-        16: "0yoM7ETNPIY", // セブンティーン
-        17: "ZRtdQ81jPUQ", // アイドル
-        18: "Av3xaZkVpJs", // アドベンチャー
-        19: "8g_WW9io7qY", // ツバメ
-        20: "qwYhKlY4Tx0", // 咲き誇れ
-        21: "evtoG-4dLM4", // Watch me!
-        22: "Y4nEEZwckuU", // 群青
-        23: "x8VYWazR5mE"  // 夜に駆ける
-      },
-      ytTimes: {},
+      ytUrls: { ...DEFAULT_YT_URLS },
+      ytTimes: cloneDefaultYtTimes(),
       embedStartSec: null,
       embedAutoplay: false,
       showEmbed: true,
@@ -1885,8 +1926,22 @@
       if (saved.mastered) state.mastered = saved.mastered;
       if (saved.stepChecks) state.stepChecks = saved.stepChecks;
       if (saved.customLyrics) state.customLyrics = { ...state.customLyrics, ...saved.customLyrics };
-      if (saved.ytUrls) state.ytUrls = { ...state.ytUrls, ...saved.ytUrls };
-      if (saved.ytTimes) state.ytTimes = saved.ytTimes;
+      if (saved.ytUrls) {
+        const mergedUrls = { ...state.ytUrls, ...saved.ytUrls };
+        Object.keys(mergedUrls).forEach(sid => {
+          const curId = extractYtId(mergedUrls[sid]);
+          if (BROKEN_YT_ID_MIGRATION[curId]) mergedUrls[sid] = BROKEN_YT_ID_MIGRATION[curId];
+        });
+        state.ytUrls = mergedUrls;
+      }
+      if (saved.ytTimes && typeof saved.ytTimes === "object") {
+        Object.keys(saved.ytTimes).forEach(sid => {
+          const savedSongTimes = saved.ytTimes[sid];
+          if (savedSongTimes && typeof savedSongTimes === "object") {
+            state.ytTimes[sid] = { ...(state.ytTimes[sid] || {}), ...savedSongTimes };
+          }
+        });
+      }
     } catch (_) {}
 
     function saveProgress() {
@@ -1915,21 +1970,42 @@
       return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
     }
 
+    let currentUtterance = null;
+    let speakTimer = null;
+
+    function updateSpeechButtonsUI() {
+      document.querySelectorAll(".speak-btn").forEach(btn => {
+        const origIdx = Number(btn.dataset.origIdx);
+        const isSpk = state.speakingIdx === origIdx;
+        btn.textContent = isSpk ? "■" : "🔊";
+        btn.className = `speak-btn px-2 py-0.5 text-xs font-medium rounded-full border cursor-pointer transition-colors ${isSpk ? 'bg-[var(--accent)] text-white border-transparent' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--accent)]'}`;
+        const card = btn.closest(".lyric-card");
+        if (card && state.ytActiveOrigIdx !== origIdx) {
+          card.classList.toggle("border-[var(--accent)]", isSpk);
+          card.classList.toggle("ring-2", isSpk);
+          card.classList.toggle("ring-[var(--accent)]/30", isSpk);
+        }
+      });
+    }
+
     function stopSpeech() {
+      if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
       try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      currentUtterance = null;
       state.speakingIdx = null;
     }
 
-    function speakLine(idx, html) {
+    function speakLine(origIdx, html) {
       if (!("speechSynthesis" in window)) {
         alert("此瀏覽器不支援語音朗讀功能，請改用 Chrome 或 Edge 開啟。");
         return;
       }
-      if (state.speakingIdx === idx) {
+      if (state.speakingIdx === origIdx) {
         stopSpeech();
-        renderDetail();
+        updateSpeechButtonsUI();
         return;
       }
+      const wasSpeaking = window.speechSynthesis.speaking || window.speechSynthesis.pending;
       stopSpeech();
       const text = stripRubyText(html);
       const utter = new SpeechSynthesisUtterance(text);
@@ -1938,11 +2014,32 @@
       const voices = window.speechSynthesis.getVoices();
       const jaVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ja"));
       if (jaVoice) utter.voice = jaVoice;
-      state.speakingIdx = idx;
-      utter.onend = () => { state.speakingIdx = null; renderDetail(); };
-      utter.onerror = () => { state.speakingIdx = null; renderDetail(); };
-      window.speechSynthesis.speak(utter);
-      renderDetail();
+      currentUtterance = utter;
+      state.speakingIdx = origIdx;
+      utter.onend = () => {
+        if (currentUtterance === utter) {
+          currentUtterance = null;
+          state.speakingIdx = null;
+          updateSpeechButtonsUI();
+        }
+      };
+      utter.onerror = () => {
+        if (currentUtterance === utter) {
+          currentUtterance = null;
+          state.speakingIdx = null;
+          updateSpeechButtonsUI();
+        }
+      };
+      updateSpeechButtonsUI();
+      const runSpeak = () => {
+        if (currentUtterance !== utter) return;
+        window.speechSynthesis.speak(utter);
+      };
+      if (wasSpeaking) {
+        speakTimer = setTimeout(runSpeak, 60);
+      } else {
+        runSpeak();
+      }
     }
 
     function extractYtId(input) {
@@ -1973,19 +2070,75 @@
     // Marumaru-style YouTube IFrame API Controller
     let ytPlayer = null;
     let ytPlayerVid = null;
+    let ytPlayerSongId = null;
+    let ytPlayerReady = false;
+    let ytPendingAction = null; // { songId, type: 'seek'|'playpause', sec?, origIdx?, autoplay? }
+    let ytVerifySeekTarget = null; // { sec, expiresAt }
+    let ytSeekLockUntil = 0;
     let ytSyncTimer = null;
     let ytApiLoading = false;
     let ytApiReady = false;
     const ytApiQueue = [];
 
+    function setYtStatusMsg(msg, isError = false) {
+      const el = document.getElementById("yt-status-msg");
+      if (!el) return;
+      if (!msg) {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+        return;
+      }
+      el.classList.remove("hidden");
+      el.className = `px-2.5 py-1.5 rounded-lg text-xs leading-relaxed ${isError ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}`;
+      el.innerHTML = msg;
+    }
+
+    function updatePlayPauseBtnUI(playerState) {
+      const ppBtn = document.getElementById("yt-playpause");
+      if (!ppBtn) return;
+      if (playerState === 1) {
+        ppBtn.textContent = "⏸ 暫停";
+      } else {
+        ppBtn.textContent = "▶ 播放";
+      }
+    }
+
+    function highlightLyricCard(activeOrigIdx, shouldScroll = false) {
+      document.querySelectorAll(".lyric-card").forEach(card => {
+        const idx = Number(card.dataset.origIdx);
+        const isAct = idx === activeOrigIdx;
+        card.classList.toggle("ring-2", isAct);
+        card.classList.toggle("ring-[var(--primary)]", isAct);
+        card.classList.toggle("bg-[var(--secondary)]/50", isAct);
+        const badge = card.querySelector(".playing-badge");
+        if (badge) badge.classList.toggle("hidden", !isAct);
+      });
+      if (shouldScroll && activeOrigIdx !== null) {
+        const actCard = document.querySelector(`.lyric-card[data-orig-idx="${activeOrigIdx}"]`);
+        const scrollBox = document.getElementById("lyrics-scroll-box");
+        if (actCard && scrollBox) {
+          const targetTop = actCard.offsetTop - scrollBox.offsetTop - 16;
+          scrollBox.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+        }
+      }
+    }
+
     function ensureYtApi(cb) {
       if (!location.protocol.startsWith("http")) return;
-      if (ytApiReady && window.YT && window.YT.Player) { cb(); return; }
+      if (window.YT && window.YT.Player) {
+        ytApiReady = true;
+        cb();
+        return;
+      }
       ytApiQueue.push(cb);
       if (ytApiLoading) return;
       ytApiLoading = true;
+      const prevReady = window.onYouTubeIframeAPIReady;
       window.onYouTubeIframeAPIReady = () => {
         ytApiReady = true;
+        if (typeof prevReady === "function") {
+          try { prevReady(); } catch (_) {}
+        }
         while (ytApiQueue.length) {
           const fn = ytApiQueue.shift();
           try { fn(); } catch (_) {}
@@ -1993,6 +2146,10 @@
       };
       const tag = document.createElement("script");
       tag.src = "https://www.youtube.com/iframe_api";
+      tag.onerror = () => {
+        ytApiLoading = false;
+        setYtStatusMsg("YouTube 播放器腳本載入失敗，請確認網路連線或點擊右側「YouTube 開啟」。", true);
+      };
       document.head.appendChild(tag);
     }
 
@@ -2003,6 +2160,9 @@
       }
       ytPlayer = null;
       ytPlayerVid = null;
+      ytPlayerSongId = null;
+      ytPlayerReady = false;
+      ytVerifySeekTarget = null;
     }
 
     function getSongTimedEntries(songId) {
@@ -2013,33 +2173,133 @@
         .sort((a, b) => a.sec - b.sec);
     }
 
+    function executeSeekAndPlay(sec, origIdx) {
+      if (!ytPlayer || !ytPlayerReady) return false;
+      const targetSec = Math.max(0, Number(sec) || 0);
+      ytSeekLockUntil = Date.now() + 1400;
+      ytVerifySeekTarget = { sec: targetSec, expiresAt: Date.now() + 4500 };
+      try {
+        if (typeof ytPlayer.seekTo === "function") ytPlayer.seekTo(targetSec, true);
+        if (typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+        setYtStatusMsg("");
+        if (origIdx !== undefined && origIdx !== null && !isNaN(origIdx)) {
+          state.ytActiveOrigIdx = origIdx;
+          highlightLyricCard(origIdx, false);
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function jumpToLyricSection(song, sec, origIdx) {
+      const targetSec = Math.max(0, Number(sec) || 0);
+      state.embedStartSec = targetSec;
+      state.embedAutoplay = true;
+      state.ytActiveOrigIdx = isNaN(origIdx) ? null : origIdx;
+      highlightLyricCard(state.ytActiveOrigIdx, false);
+
+      const vid = extractYtId(state.ytUrls[song.id] || "");
+      if (!location.protocol.startsWith("http")) {
+        const url = vid ? `https://www.youtube.com/watch?v=${vid}&t=${targetSec}s` : getYtUrl(song);
+        const pop = window.open(url, "yt_mini_player", "width=480,height=340,resizable=yes,scrollbars=no");
+        if (!pop) window.open(url, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      if (ytPlayer && ytPlayerReady && ytPlayerSongId === song.id && ytPlayerVid === vid) {
+        executeSeekAndPlay(targetSec, state.ytActiveOrigIdx);
+      } else {
+        ytPendingAction = { songId: song.id, type: "seek", sec: targetSec, origIdx: state.ytActiveOrigIdx, autoplay: true };
+        setYtStatusMsg(`播放器就緒後將自動跳轉至 ${formatSec(targetSec)} 播放…`);
+        if (!ytPlayer || ytPlayerSongId !== song.id || ytPlayerVid !== vid) {
+          mountYtPlayer(song);
+        }
+      }
+    }
+
     function mountYtPlayer(song) {
       if (!location.protocol.startsWith("http") || !state.showEmbed) return;
       const vid = extractYtId(state.ytUrls[song.id] || "");
       const host = document.getElementById("yt-api-player");
       if (!vid || !host) return;
 
+      // Avoid destroying an already-mounted player for the exact same song/video attached to DOM
+      if (ytPlayer && ytPlayerSongId === song.id && ytPlayerVid === vid && host.tagName === "IFRAME") {
+        return;
+      }
+
       ensureYtApi(() => {
         const currentHost = document.getElementById("yt-api-player");
         if (!currentHost || state.activeTab !== "lyrics" || state.selectedId !== song.id) return;
         destroyYtSync();
         ytPlayerVid = vid;
+        ytPlayerSongId = song.id;
+        ytPlayerReady = false;
+
+        const playerVars = {
+          rel: 0,
+          playsinline: 1,
+          enablejsapi: 1,
+          start: state.embedStartSec !== null ? state.embedStartSec : 0
+        };
+        if (location.origin && location.origin !== "null") {
+          playerVars.origin = location.origin;
+        }
+
         ytPlayer = new YT.Player("yt-api-player", {
+          width: "100%",
+          height: "100%",
           videoId: vid,
-          playerVars: {
-            rel: 0,
-            playsinline: 1,
-            origin: location.origin,
-            start: state.embedStartSec !== null ? state.embedStartSec : 0
-          },
+          playerVars,
           events: {
             onReady: (e) => {
-              if (state.ytRate !== 1.0) e.target.setPlaybackRate(state.ytRate);
-              if (state.embedAutoplay) {
-                e.target.playVideo();
-                state.embedAutoplay = false;
+              if (state.activeTab !== "lyrics" || state.selectedId !== song.id) return;
+              ytPlayerReady = true;
+              setYtStatusMsg("");
+              if (state.ytRate !== 1.0 && typeof e.target.setPlaybackRate === "function") {
+                try { e.target.setPlaybackRate(state.ytRate); } catch (_) {}
               }
               startYtSyncLoop(song.id);
+
+              if (ytPendingAction && ytPendingAction.songId === song.id) {
+                const act = ytPendingAction;
+                ytPendingAction = null;
+                if (act.type === "seek") {
+                  executeSeekAndPlay(act.sec, act.origIdx);
+                } else if (act.type === "playpause") {
+                  try { e.target.playVideo(); } catch (_) {}
+                }
+              } else if (state.embedAutoplay) {
+                state.embedAutoplay = false;
+                if (state.embedStartSec !== null) {
+                  executeSeekAndPlay(state.embedStartSec, state.ytActiveOrigIdx);
+                } else {
+                  try { e.target.playVideo(); } catch (_) {}
+                }
+              }
+            },
+            onStateChange: (e) => {
+              updatePlayPauseBtnUI(e.data);
+              if (e.data === 1 && ytVerifySeekTarget) {
+                const target = ytVerifySeekTarget;
+                ytVerifySeekTarget = null;
+                if (Date.now() <= target.expiresAt) {
+                  const cur = typeof e.target.getCurrentTime === "function" ? e.target.getCurrentTime() : target.sec;
+                  if (Math.abs(cur - target.sec) > 3) {
+                    ytSeekLockUntil = Date.now() + 1000;
+                    try { e.target.seekTo(target.sec, true); } catch (_) {}
+                  }
+                }
+              }
+            },
+            onError: (e) => {
+              const sec = state.embedStartSec || 0;
+              const fallbackUrl = `https://www.youtube.com/watch?v=${vid}${sec ? `&t=${sec}s` : ""}`;
+              setYtStatusMsg(
+                `內嵌播放器回報錯誤（代碼 ${e.data}），可能是瀏覽器限制或版權區域限制。請 <a href="${fallbackUrl}" target="_blank" rel="noopener noreferrer" class="underline font-bold">點此於 YouTube 開啟播放</a>。`,
+                true
+              );
             }
           }
         });
@@ -2049,12 +2309,14 @@
     function startYtSyncLoop(songId) {
       if (ytSyncTimer) clearInterval(ytSyncTimer);
       ytSyncTimer = setInterval(() => {
-        if (!ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+        if (!ytPlayer || !ytPlayerReady || typeof ytPlayer.getCurrentTime !== "function") return;
         if (state.activeTab !== "lyrics" || state.selectedId !== songId) return;
         const cur = ytPlayer.getCurrentTime() || 0;
         const dur = (typeof ytPlayer.getDuration === "function" ? ytPlayer.getDuration() : 0) || 0;
         const timeEl = document.getElementById("yt-cur-time");
         if (timeEl) timeEl.textContent = `${formatSec(cur)} / ${formatSec(dur)}`;
+
+        if (Date.now() < ytSeekLockUntil) return;
 
         const entries = getSongTimedEntries(songId);
         if (!entries.length) return;
@@ -2066,37 +2328,25 @@
             const startS = entries[pos].sec;
             const endS = pos + 1 < entries.length ? entries[pos + 1].sec : (dur || startS + 30);
             if (cur >= endS) {
+              ytSeekLockUntil = Date.now() + 800;
               ytPlayer.seekTo(startS, true);
               return;
             }
           }
         }
 
-        // Find active lyric section
+        // Find active lyric section (only while playing or paused after start)
+        const st = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+        if (st === -1 || st === 5) return;
+
         let active = null;
         for (const e of entries) {
-          if (cur >= e.sec) active = e.idx;
+          if (cur + 0.35 >= e.sec) active = e.idx;
           else break;
         }
         if (active !== state.ytActiveOrigIdx) {
           state.ytActiveOrigIdx = active;
-          document.querySelectorAll(".lyric-card").forEach(card => {
-            const idx = Number(card.dataset.origIdx);
-            const isAct = idx === active;
-            card.classList.toggle("ring-2", isAct);
-            card.classList.toggle("ring-[var(--primary)]", isAct);
-            card.classList.toggle("bg-[var(--secondary)]/50", isAct);
-            const badge = card.querySelector(".playing-badge");
-            if (badge) badge.classList.toggle("hidden", !isAct);
-          });
-          if (state.ytAutoScroll && active !== null) {
-            const actCard = document.querySelector(`.lyric-card[data-orig-idx="${active}"]`);
-            const scrollBox = document.getElementById("lyrics-scroll-box");
-            if (actCard && scrollBox) {
-              const targetTop = actCard.offsetTop - scrollBox.offsetTop - 16;
-              scrollBox.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
-            }
-          }
+          highlightLyricCard(active, state.ytAutoScroll);
         }
       }, 220);
     }
@@ -2137,6 +2387,23 @@
       document.getElementById("progress-bar").style.width = `${pct}%`;
       document.getElementById("progress-label").textContent =
         count === 0 ? "尚未開始" : count === SONGS.length ? "全曲目已掌握！" : `已完成 ${pct}%`;
+    }
+
+    function selectSong(songId) {
+      stopSpeech();
+      state.selectedId = Number(songId);
+      state.cardIdx = 0;
+      state.cardFlipped = false;
+      state.cardOrder = null;
+      state.embedStartSec = null;
+      state.embedAutoplay = false;
+      state.ytActiveOrigIdx = null;
+      ytPendingAction = null;
+      destroyYtSync();
+      state.showCustomEditor = false;
+      if (state.quizScope === "song") state.quizPool = [];
+      renderSidebar();
+      renderDetail();
     }
 
     function renderSidebar() {
@@ -2182,18 +2449,7 @@
 
       list.querySelectorAll(".song-item").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.selectedId = Number(btn.dataset.songId);
-          state.cardIdx = 0;
-          state.cardFlipped = false;
-          state.cardOrder = null;
-          state.embedStartSec = null;
-          state.embedAutoplay = false;
-          state.ytActiveOrigIdx = null;
-          destroyYtSync();
-          state.showCustomEditor = false;
-          if (state.quizScope === "song") state.quizPool = [];
-          renderSidebar();
-          renderDetail();
+          selectSong(btn.dataset.songId);
           // Mobile switch to detail
           if (window.innerWidth < 768) {
             document.getElementById("sidebar").classList.add("hidden");
@@ -2308,7 +2564,6 @@
       } else if (state.activeTab === "lyrics") {
         const essentialLines = song.lyrics.filter(l => isEssentialPart(l.part));
         const hasEssential = essentialLines.length > 0 && essentialLines.length < song.lyrics.length;
-        const displayLines = (state.onlyEssential && hasEssential) ? essentialLines : song.lyrics;
         const ytUrl = getYtUrl(song);
         const savedYtInput = state.ytUrls[song.id] || "";
         const savedYtId = extractYtId(savedYtInput);
@@ -2318,10 +2573,10 @@
           <div class="p-4 md:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
             <!-- Top Filter Toolbar -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
-              <div class="text-xs text-[var(--muted-foreground)]">
+              <div id="lyrics-toolbar-hint" class="text-xs text-[var(--muted-foreground)]">
                 ${state.onlyEssential && hasEssential
-                  ? `已篩選 <strong>${displayLines.length} / ${song.lyrics.length}</strong> 段必背精華`
-                  : `仿 Marumaru 雙欄同步播放器：點 <strong>⏱ 抓秒數</strong> 即可自動對應目前播放秒數！`}
+                  ? `已篩選 <strong>${essentialLines.length} / ${song.lyrics.length}</strong> 段必背精華`
+                  : `點擊各段 <strong>▶ 秒數</strong> 立即跳播對應歌詞，也可點 <strong>⏱</strong> 微調時間軸`}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button id="toggle-essential" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-[var(--border)] cursor-pointer ${state.onlyEssential ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] text-[var(--foreground)]'}">
@@ -2348,11 +2603,12 @@
                   </div>
                   <!-- Transport Controls -->
                   <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs">
+                    <div id="yt-status-msg" class="hidden"></div>
                     <div class="flex items-center justify-between gap-2">
                       <span id="yt-cur-time" class="font-mono font-bold text-[var(--accent)]">0:00 / 0:00</span>
                       <div class="flex items-center gap-1">
                         <button id="yt-back5" type="button" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer font-mono">-5s</button>
-                        <button id="yt-playpause" type="button" class="px-3 py-1 rounded bg-rose-600 text-white hover:bg-rose-700 font-semibold cursor-pointer">⏯ 播/停</button>
+                        <button id="yt-playpause" type="button" class="px-3 py-1 rounded bg-rose-600 text-white hover:bg-rose-700 font-semibold cursor-pointer">▶ 播放</button>
                         <button id="yt-fwd5" type="button" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer font-mono">+5s</button>
                       </div>
                     </div>
@@ -2371,16 +2627,16 @@
                         `).join("")}
                       </div>
                     </div>
-                    <div class="flex items-center justify-between text-[var(--muted-foreground)] pt-1">
-                      <span>邊播邊點右側 <strong>⏱</strong> 抓取每段秒數</span>
+                    <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)] pt-1">
+                      <button id="yt-reset-times" type="button" class="underline hover:text-[var(--foreground)] cursor-pointer" title="將本曲各段秒數還原為預設時間軸">↺ 還原預設秒數</button>
                       <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">YouTube 開啟</a>
                     </div>
                   </div>
                 ` : `
                   <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs">
-                    <div class="font-bold text-sm text-[var(--foreground)]">🎬 同步播放器（待啟用）</div>
+                    <div class="font-bold text-sm text-[var(--foreground)]">🎬 同步播放器（本機離線模式）</div>
                     <p class="text-[var(--muted-foreground)] leading-relaxed">
-                      目前是本機 <code class="font-mono">file://</code> 雙擊開啟。YouTube 官方規定必須在 <strong>GitHub Pages（https://）</strong> 或 <strong>一鍵啟動播放器.bat（localhost）</strong> 下才能內嵌同步播放！
+                      目前是本機 <code class="font-mono">file://</code> 雙擊開啟。YouTube 官方規定必須在 <strong>GitHub Pages（https://）</strong> 或 <strong>本機伺服器（http://localhost）</strong> 下才能內嵌播放；本機模式下點右側各段 <strong>▶ 秒數</strong> 仍可直接跳至 YouTube 對應秒數播放！
                     </p>
                     <div class="flex flex-wrap gap-2">
                       <button id="yt-popout-btn" type="button" class="px-3 py-1.5 font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">↗ 浮動小窗播放</button>
@@ -2402,16 +2658,16 @@
 
               <!-- Right Column: Independent Scrollable Synced Lyrics -->
               <div id="lyrics-scroll-box" class="space-y-3 lg:max-h-[68vh] lg:overflow-y-auto lg:pr-1 ${state.showFurigana ? '' : 'hide-furigana'} ${state.showZh ? '' : 'hide-zh'}">
-                ${displayLines.map((line, i) => {
-                  const origIdx = song.lyrics.indexOf(line);
+                ${song.lyrics.map((line, origIdx) => {
                   const ess = isEssentialPart(line.part);
-                  const isSpeaking = state.speakingIdx === i;
+                  const hiddenByEssential = state.onlyEssential && hasEssential && !ess;
+                  const isSpeaking = state.speakingIdx === origIdx;
                   const isActive = state.ytActiveOrigIdx === origIdx;
                   const tVal = songTimes[origIdx] || "";
                   const sec = parseTimeToSec(tVal);
                   const hasTime = savedYtId && sec !== null;
                   return `
-                  <div data-orig-idx="${origIdx}" class="lyric-card p-3.5 rounded-xl bg-[var(--background)] border ${isActive ? 'ring-2 ring-[var(--primary)] bg-[var(--secondary)]/50 border-[var(--primary)]' : (isSpeaking ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/30' : (ess ? 'border-[var(--primary)]/50' : 'border-[var(--border)]'))} space-y-1.5 transition-all">
+                  <div data-orig-idx="${origIdx}" data-essential="${ess ? '1' : '0'}" class="lyric-card ${hiddenByEssential ? 'hidden' : ''} p-3.5 rounded-xl bg-[var(--background)] border ${isActive ? 'ring-2 ring-[var(--primary)] bg-[var(--secondary)]/50 border-[var(--primary)]' : (isSpeaking ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/30' : (ess ? 'border-[var(--primary)]/50' : 'border-[var(--border)]'))} space-y-1.5 transition-all">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5">
                         <span class="text-xs font-semibold text-[var(--primary)]">${escapeHtml(line.part)}</span>
@@ -2424,7 +2680,7 @@
                         <button type="button" data-jump-sec="${sec !== null ? sec : 0}" data-orig-idx="${origIdx}" class="yt-jump-btn inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-600 text-white hover:bg-rose-700 cursor-pointer transition-colors" title="直接跳轉播放此段">
                           ▶${hasTime ? ` ${escapeHtml(tVal)}` : ' 播放'}
                         </button>
-                        <button type="button" data-speak-idx="${i}" class="speak-btn px-2 py-0.5 text-xs font-medium rounded-full border cursor-pointer transition-colors ${isSpeaking ? 'bg-[var(--accent)] text-white border-transparent' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--accent)]'}" title="語音確認漢字讀音">
+                        <button type="button" data-orig-idx="${origIdx}" class="speak-btn px-2 py-0.5 text-xs font-medium rounded-full border cursor-pointer transition-colors ${isSpeaking ? 'bg-[var(--accent)] text-white border-transparent' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--accent)]'}" title="語音確認漢字讀音">
                           ${isSpeaking ? '■' : '🔊'}
                         </button>
                       </div>
@@ -2663,7 +2919,16 @@
         saveProgress();
         updateProgressUI();
         renderSidebar();
-        renderDetail();
+        if (state.activeTab === "lyrics") {
+          const btn = document.getElementById("toggle-mastered");
+          const isDone = !!state.mastered[song.id];
+          if (btn) {
+            btn.textContent = isDone ? "✓ 已掌握此首" : "○ 標記為已掌握";
+            btn.className = `px-4 py-2 text-xs font-semibold rounded-lg border cursor-pointer transition-colors ${isDone ? 'bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/40' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]'}`;
+          }
+        } else {
+          renderDetail();
+        }
       });
 
       container.querySelectorAll(".tab-btn").forEach(btn => {
@@ -2679,10 +2944,34 @@
       });
 
       const eBtn = document.getElementById("toggle-essential");
-      if (eBtn) eBtn.addEventListener("click", () => { stopSpeech(); state.onlyEssential = !state.onlyEssential; renderDetail(); });
+      if (eBtn) eBtn.addEventListener("click", () => {
+        stopSpeech();
+        updateSpeechButtonsUI();
+        state.onlyEssential = !state.onlyEssential;
+        const essCount = song.lyrics.filter(l => isEssentialPart(l.part)).length;
+        const hasEss = essCount > 0 && essCount < song.lyrics.length;
+        eBtn.textContent = `只看必背 ${state.onlyEssential ? 'ON' : 'OFF'}`;
+        eBtn.className = `px-2.5 py-1 text-xs font-medium rounded-lg border border-[var(--border)] cursor-pointer ${state.onlyEssential ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] text-[var(--foreground)]'}`;
+        container.querySelectorAll(".lyric-card").forEach(card => {
+          const isEss = card.dataset.essential === "1";
+          card.classList.toggle("hidden", state.onlyEssential && hasEss && !isEss);
+        });
+        const hintEl = document.getElementById("lyrics-toolbar-hint");
+        if (hintEl) {
+          hintEl.innerHTML = state.onlyEssential && hasEss
+            ? `已篩選 <strong>${essCount} / ${song.lyrics.length}</strong> 段必背精華`
+            : `點擊各段 <strong>▶ 秒數</strong> 立即跳播對應歌詞，也可點 <strong>⏱</strong> 微調時間軸`;
+        }
+      });
 
       container.querySelectorAll(".rate-btn").forEach(btn => {
-        btn.addEventListener("click", () => { state.speechRate = Number(btn.dataset.rate); renderDetail(); });
+        btn.addEventListener("click", () => {
+          state.speechRate = Number(btn.dataset.rate);
+          container.querySelectorAll(".rate-btn").forEach(b => {
+            const act = Math.abs(Number(b.dataset.rate) - state.speechRate) < 0.01;
+            b.className = `rate-btn px-1.5 py-0.5 rounded border cursor-pointer ${act ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}`;
+          });
+        });
       });
 
       const tEmbedBtn = document.getElementById("toggle-embed");
@@ -2693,53 +2982,49 @@
         const vid = extractYtId(state.ytUrls[song.id] || "");
         const sec = state.embedStartSec !== null ? `&t=${state.embedStartSec}s` : "";
         const url = vid ? `https://www.youtube.com/watch?v=${vid}${sec}` : getYtUrl(song);
-        window.open(url, "yt_mini_player", "width=480,height=340,resizable=yes,scrollbars=no");
+        const pop = window.open(url, "yt_mini_player", "width=480,height=340,resizable=yes,scrollbars=no");
+        if (!pop) window.open(url, "_blank", "noopener,noreferrer");
       });
 
       container.querySelectorAll(".yt-jump-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          const sec = Number(btn.dataset.jumpSec) || 0;
           const origIdx = Number(btn.dataset.origIdx);
-          state.embedStartSec = sec;
-          state.embedAutoplay = true;
-          state.ytActiveOrigIdx = isNaN(origIdx) ? null : origIdx;
-          const vid = extractYtId(state.ytUrls[song.id] || "");
-          if (location.protocol === "file:") {
-            const url = vid ? `https://www.youtube.com/watch?v=${vid}&t=${sec}s` : getYtUrl(song);
-            window.open(url, "yt_mini_player", "width=480,height=340,resizable=yes,scrollbars=no");
-            return;
-          }
-          if (ytPlayer && typeof ytPlayer.seekTo === "function") {
-            ytPlayer.seekTo(sec, true);
-            ytPlayer.playVideo();
-            document.querySelectorAll(".lyric-card").forEach(card => {
-              const isAct = Number(card.dataset.origIdx) === state.ytActiveOrigIdx;
-              card.classList.toggle("ring-2", isAct);
-              card.classList.toggle("ring-[var(--primary)]", isAct);
-              card.classList.toggle("bg-[var(--secondary)]/50", isAct);
-              const badge = card.querySelector(".playing-badge");
-              if (badge) badge.classList.toggle("hidden", !isAct);
-            });
-          } else {
-            mountYtPlayer(song);
-          }
+          const card = btn.closest(".lyric-card");
+          const inp = card ? card.querySelector(".yt-time-input") : null;
+          const liveParsed = inp ? parseTimeToSec(inp.value) : null;
+          const sec = liveParsed !== null ? liveParsed : (Number(btn.dataset.jumpSec) || 0);
+          jumpToLyricSection(song, sec, origIdx);
         });
       });
 
       // Transport control bindings for Marumaru-style player
       const back5 = document.getElementById("yt-back5");
       if (back5) back5.addEventListener("click", () => {
-        if (ytPlayer && ytPlayer.getCurrentTime) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 5), true);
+        if (ytPlayer && ytPlayerReady && typeof ytPlayer.getCurrentTime === "function") {
+          const target = Math.max(0, (ytPlayer.getCurrentTime() || 0) - 5);
+          ytSeekLockUntil = Date.now() + 500;
+          ytPlayer.seekTo(target, true);
+        }
       });
       const fwd5 = document.getElementById("yt-fwd5");
       if (fwd5) fwd5.addEventListener("click", () => {
-        if (ytPlayer && ytPlayer.getCurrentTime) ytPlayer.seekTo(ytPlayer.getCurrentTime() + 5, true);
+        if (ytPlayer && ytPlayerReady && typeof ytPlayer.getCurrentTime === "function") {
+          const target = (ytPlayer.getCurrentTime() || 0) + 5;
+          ytSeekLockUntil = Date.now() + 500;
+          ytPlayer.seekTo(target, true);
+        }
       });
       const ppBtn = document.getElementById("yt-playpause");
       if (ppBtn) ppBtn.addEventListener("click", () => {
-        if (!ytPlayer || !ytPlayer.getPlayerState) return;
-        const st = ytPlayer.getPlayerState();
-        if (st === 1) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+        if (ytPlayer && ytPlayerReady && typeof ytPlayer.getPlayerState === "function") {
+          const st = ytPlayer.getPlayerState();
+          if (st === 1) ytPlayer.pauseVideo();
+          else ytPlayer.playVideo();
+        } else {
+          ytPendingAction = { songId: song.id, type: "playpause" };
+          setYtStatusMsg("播放器載入中，就緒後將自動開始播放…");
+          if (!ytPlayer || ytPlayerSongId !== song.id) mountYtPlayer(song);
+        }
       });
       const loopBtn = document.getElementById("yt-loop-btn");
       if (loopBtn) loopBtn.addEventListener("click", () => {
@@ -2756,7 +3041,9 @@
       container.querySelectorAll(".ytrate-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           state.ytRate = Number(btn.dataset.ytrate) || 1.0;
-          if (ytPlayer && ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(state.ytRate);
+          if (ytPlayer && ytPlayerReady && typeof ytPlayer.setPlaybackRate === "function") {
+            try { ytPlayer.setPlaybackRate(state.ytRate); } catch (_) {}
+          }
           container.querySelectorAll(".ytrate-btn").forEach(b => {
             const act = Math.abs(Number(b.dataset.ytrate) - state.ytRate) < 0.01;
             b.className = `ytrate-btn px-1.5 py-0.5 rounded border font-mono cursor-pointer ${act ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold' : 'bg-[var(--card)] border-[var(--border)]'}`;
@@ -2765,7 +3052,10 @@
       });
       container.querySelectorAll(".yt-stamp-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          if (!ytPlayer || !ytPlayer.getCurrentTime) return;
+          if (!ytPlayer || !ytPlayerReady || typeof ytPlayer.getCurrentTime !== "function") {
+            setYtStatusMsg("請等播放器載入完成後再抓取秒數。");
+            return;
+          }
           const idx = btn.dataset.stampIdx;
           const formatted = formatSec(ytPlayer.getCurrentTime());
           if (!state.ytTimes[song.id]) state.ytTimes[song.id] = {};
@@ -2780,6 +3070,25 @@
             jBtn.textContent = `▶ ${formatted}`;
           }
         });
+      });
+
+      const resetTimesBtn = document.getElementById("yt-reset-times");
+      if (resetTimesBtn) resetTimesBtn.addEventListener("click", () => {
+        state.ytTimes[song.id] = { ...(DEFAULT_YT_TIMES[song.id] || {}) };
+        saveProgress();
+        container.querySelectorAll(".yt-time-input").forEach(inp => {
+          const idx = inp.dataset.timeIdx;
+          const val = state.ytTimes[song.id][idx] || "";
+          inp.value = val;
+          const card = inp.closest(".lyric-card");
+          const jBtn = card ? card.querySelector(".yt-jump-btn") : null;
+          const sec = parseTimeToSec(val);
+          if (jBtn) {
+            jBtn.dataset.jumpSec = String(sec !== null ? sec : 0);
+            jBtn.textContent = sec !== null ? `▶ ${val}` : "▶ 播放";
+          }
+        });
+        setYtStatusMsg("已還原此曲預設時間軸。");
       });
 
       if (state.activeTab === "lyrics") {
@@ -2798,35 +3107,52 @@
       });
 
       container.querySelectorAll(".yt-time-input").forEach(inp => {
-        inp.addEventListener("change", () => {
+        const syncInputTime = () => {
           const idx = inp.dataset.timeIdx;
           const val = inp.value.trim();
           if (!state.ytTimes[song.id]) state.ytTimes[song.id] = {};
+          const parsed = parseTimeToSec(val);
           if (val) state.ytTimes[song.id][idx] = val;
           else delete state.ytTimes[song.id][idx];
           saveProgress();
-          renderDetail();
-        });
+          const card = inp.closest(".lyric-card");
+          const jBtn = card ? card.querySelector(".yt-jump-btn") : null;
+          if (jBtn) {
+            jBtn.dataset.jumpSec = String(parsed !== null ? parsed : 0);
+            jBtn.textContent = parsed !== null ? `▶ ${val}` : "▶ 播放";
+          }
+        };
+        inp.addEventListener("input", syncInputTime);
+        inp.addEventListener("change", syncInputTime);
       });
 
       const stopBtn = document.getElementById("stop-speech-btn");
-      if (stopBtn) stopBtn.addEventListener("click", () => { stopSpeech(); renderDetail(); });
+      if (stopBtn) stopBtn.addEventListener("click", () => { stopSpeech(); updateSpeechButtonsUI(); });
 
       container.querySelectorAll(".speak-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.speakIdx);
-          const essentialLines = song.lyrics.filter(l => isEssentialPart(l.part));
-          const hasEssential = essentialLines.length > 0 && essentialLines.length < song.lyrics.length;
-          const displayLines = (state.onlyEssential && hasEssential) ? essentialLines : song.lyrics;
-          if (displayLines[idx]) speakLine(idx, displayLines[idx].ruby);
+          const origIdx = Number(btn.dataset.origIdx);
+          if (song.lyrics[origIdx]) speakLine(origIdx, song.lyrics[origIdx].ruby);
         });
       });
 
       const fBtn = document.getElementById("toggle-furigana");
-      if (fBtn) fBtn.addEventListener("click", () => { state.showFurigana = !state.showFurigana; renderDetail(); });
+      if (fBtn) fBtn.addEventListener("click", () => {
+        state.showFurigana = !state.showFurigana;
+        fBtn.textContent = `平假名 ${state.showFurigana ? 'ON' : 'OFF'}`;
+        fBtn.className = `px-2.5 py-1 text-xs font-medium rounded-lg border border-[var(--border)] cursor-pointer ${state.showFurigana ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] text-[var(--foreground)]'}`;
+        const box = document.getElementById("lyrics-scroll-box");
+        if (box) box.classList.toggle("hide-furigana", !state.showFurigana);
+      });
 
       const zBtn = document.getElementById("toggle-zh");
-      if (zBtn) zBtn.addEventListener("click", () => { state.showZh = !state.showZh; renderDetail(); });
+      if (zBtn) zBtn.addEventListener("click", () => {
+        state.showZh = !state.showZh;
+        zBtn.textContent = `中文 ${state.showZh ? 'ON' : 'OFF'}`;
+        zBtn.className = `px-2.5 py-1 text-xs font-medium rounded-lg border border-[var(--border)] cursor-pointer ${state.showZh ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] text-[var(--foreground)]'}`;
+        const box = document.getElementById("lyrics-scroll-box");
+        if (box) box.classList.toggle("hide-zh", !state.showZh);
+      });
 
       const ceBtn = document.getElementById("toggle-custom-editor");
       if (ceBtn) ceBtn.addEventListener("click", () => { state.showCustomEditor = !state.showCustomEditor; renderDetail(); });
@@ -2921,9 +3247,9 @@
       if (qRetry) qRetry.addEventListener("click", () => { buildQuizPool(true); renderDetail(); });
 
       const prevBtn = document.getElementById("nav-prev");
-      if (prevBtn) prevBtn.addEventListener("click", () => { state.selectedId = prevSong.id; state.cardIdx = 0; state.cardFlipped = false; state.cardOrder = null; if (state.quizScope === "song") state.quizPool = []; renderSidebar(); renderDetail(); });
+      if (prevBtn) prevBtn.addEventListener("click", () => selectSong(prevSong.id));
       const nextBtn = document.getElementById("nav-next");
-      if (nextBtn) nextBtn.addEventListener("click", () => { state.selectedId = nextSong.id; state.cardIdx = 0; state.cardFlipped = false; state.cardOrder = null; if (state.quizScope === "song") state.quizPool = []; renderSidebar(); renderDetail(); });
+      if (nextBtn) nextBtn.addEventListener("click", () => selectSong(nextSong.id));
     }
 
     // Global controls
