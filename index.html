@@ -1791,6 +1791,8 @@
       mastered: {},
       stepChecks: {},
       customLyrics: {},
+      ytUrls: {},
+      ytTimes: {},
       showCustomEditor: false
     };
 
@@ -1851,6 +1853,8 @@
       if (saved.mastered) state.mastered = saved.mastered;
       if (saved.stepChecks) state.stepChecks = saved.stepChecks;
       if (saved.customLyrics) state.customLyrics = { ...state.customLyrics, ...saved.customLyrics };
+      if (saved.ytUrls) state.ytUrls = saved.ytUrls;
+      if (saved.ytTimes) state.ytTimes = saved.ytTimes;
     } catch (_) {}
 
     function saveProgress() {
@@ -1858,7 +1862,9 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           mastered: state.mastered,
           stepChecks: state.stepChecks,
-          customLyrics: state.customLyrics
+          customLyrics: state.customLyrics,
+          ytUrls: state.ytUrls,
+          ytTimes: state.ytTimes
         }));
       } catch (_) {}
     }
@@ -1907,7 +1913,34 @@
       renderDetail();
     }
 
-    function getYtUrl(song) {
+    function extractYtId(input) {
+      const s = String(input || "").trim();
+      if (!s) return "";
+      const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      if (m) return m[1];
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      return "";
+    }
+
+    function parseTimeToSec(str) {
+      const s = String(str || "").trim();
+      if (!s) return null;
+      if (/^\d+:\d{1,2}$/.test(s)) {
+        const [m, sec] = s.split(":").map(Number);
+        return m * 60 + sec;
+      }
+      if (/^\d+$/.test(s)) return Number(s);
+      return null;
+    }
+
+    function getYtUrl(song, timeStr) {
+      const vid = extractYtId(state.ytUrls[song.id] || "");
+      const sec = parseTimeToSec(timeStr);
+      if (vid) {
+        return sec !== null
+          ? `https://www.youtube.com/watch?v=${vid}&t=${sec}s`
+          : `https://www.youtube.com/watch?v=${vid}`;
+      }
       return `https://www.youtube.com/results?search_query=${encodeURIComponent(`YOASOBI ${song.title} Official`)}`;
     }
 
@@ -2105,13 +2138,16 @@
         const hasEssential = essentialLines.length > 0 && essentialLines.length < song.lyrics.length;
         const displayLines = (state.onlyEssential && hasEssential) ? essentialLines : song.lyrics;
         const ytUrl = getYtUrl(song);
+        const savedYtInput = state.ytUrls[song.id] || "";
+        const savedYtId = extractYtId(savedYtInput);
+        const songTimes = state.ytTimes[song.id] || {};
         bodyHtml = `
           <div class="p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
               <div class="text-xs text-[var(--muted-foreground)]">
                 ${state.onlyEssential && hasEssential
                   ? `已篩選 <strong>${displayLines.length} / ${song.lyrics.length}</strong> 段必背精華（副歌・橋段・大合唱・尾聲）。`
-                  : `關閉「中文」後可點擊單段揭曉翻譯自測；點「🔊 朗讀」可單段聽日文發音。`}
+                  : `關閉「中文」可點擊單段揭曉翻譯；貼上 YouTube 網址與秒數，每段都能直接跳播原曲！`}
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 transition-colors">
@@ -2129,32 +2165,49 @@
               </div>
             </div>
 
-            <!-- Speech Rate & Side-by-Side Tip -->
-            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[var(--secondary)]/60 text-xs">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[var(--muted-foreground)] font-medium">朗讀語速：</span>
-                ${[{r:0.65,l:"0.65x 慢速"},{r:0.85,l:"0.85x 練習"},{r:1.0,l:"1.0x 原速"}].map(opt => `
-                  <button type="button" data-rate="${opt.r}" class="rate-btn px-2 py-0.5 rounded border cursor-pointer ${Math.abs(state.speechRate - opt.r) < 0.01 ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">${opt.l}</button>
-                `).join("")}
-                ${state.speakingIdx !== null ? `<button id="stop-speech-btn" type="button" class="ml-1 px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 border border-rose-500/30 font-semibold cursor-pointer">■ 停止</button>` : ''}
+            <!-- YouTube Source URL Bar (for exact paragraph timestamp jumps) -->
+            <div class="p-3 rounded-lg bg-[var(--secondary)]/60 border border-[var(--border)] space-y-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-[var(--foreground)] shrink-0">🎬 綁定此首 YouTube 網址：</span>
+                <input id="yt-url-input" type="text" value="${escapeHtml(savedYtInput)}" placeholder="貼上 MV 或音源網址（例如 https://youtu.be/...）即可精準跳到各段秒數" class="flex-1 min-w-[200px] px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+                <button id="yt-url-save" type="button" class="px-3 py-1 font-semibold rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">儲存</button>
+                ${savedYtId ? `<span class="text-[var(--success)] font-semibold">✓ 已綁定</span>` : `<span class="text-[var(--muted-foreground)]">未綁定時點 ▶ YT 會自動搜尋</span>`}
               </div>
-              <span class="text-[var(--muted-foreground)]">💡 桌面按 <kbd class="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Win+←/→</kbd> 可邊看 YouTube 邊看歌詞</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
+                <span>在各段右側填入時間（如 <code class="font-mono">0:45</code> 或 <code class="font-mono">1:23</code>）自動儲存，點 <strong>▶ YT</strong> 直接空降該句！</span>
+                <span class="flex items-center gap-1">
+                  輔音朗讀：
+                  ${[{r:0.65,l:"0.65x"},{r:0.85,l:"0.85x"},{r:1.0,l:"1.0x"}].map(opt => `
+                    <button type="button" data-rate="${opt.r}" class="rate-btn px-1.5 py-0.5 rounded border cursor-pointer ${Math.abs(state.speechRate - opt.r) < 0.01 ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent font-semibold' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)]'}">${opt.l}</button>
+                  `).join("")}
+                </span>
+              </div>
             </div>
 
             <div id="lyrics-lines" class="space-y-3 ${state.showFurigana ? '' : 'hide-furigana'} ${state.showZh ? '' : 'hide-zh'}">
               ${displayLines.map((line, i) => {
+                const origIdx = song.lyrics.indexOf(line);
                 const ess = isEssentialPart(line.part);
                 const isSpeaking = state.speakingIdx === i;
+                const tVal = songTimes[origIdx] || "";
+                const lineYtUrl = getYtUrl(song, tVal);
+                const hasTime = savedYtId && parseTimeToSec(tVal) !== null;
                 return `
                 <div class="p-3.5 rounded-lg bg-[var(--background)] border ${isSpeaking ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/30' : (ess ? 'border-[var(--primary)]/50' : 'border-[var(--border)]')} space-y-1.5 transition-all">
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                       <span class="text-xs font-semibold text-[var(--primary)]">${escapeHtml(line.part)}</span>
                       ${ess ? `<span class="px-1.5 py-0.5 text-xs font-semibold rounded bg-[var(--primary)]/15 text-[var(--primary)]">必背</span>` : ''}
                     </div>
-                    <button type="button" data-speak-idx="${i}" class="speak-btn px-2.5 py-0.5 text-xs font-medium rounded-full border cursor-pointer transition-colors ${isSpeaking ? 'bg-[var(--accent)] text-white border-transparent' : 'bg-[var(--card)] border-[var(--border)] text-[var(--foreground)] hover:border-[var(--accent)]'}">
-                      ${isSpeaking ? '■ 停止' : '🔊 朗讀'}
-                    </button>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <input type="text" data-time-idx="${origIdx}" value="${escapeHtml(tVal)}" placeholder="mm:ss" title="輸入這段在 YouTube 的開始時間（例如 1:23）" class="yt-time-input w-[58px] px-1.5 py-0.5 text-xs font-mono text-center rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
+                      <a href="${lineYtUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-600 text-white hover:bg-rose-700 transition-colors" title="${hasTime ? `跳轉至 YouTube ${tVal}` : '前往 YouTube 播放此曲'}">
+                        ▶ YT${hasTime ? ` ${escapeHtml(tVal)}` : ''}
+                      </a>
+                      <button type="button" data-speak-idx="${i}" class="speak-btn px-2 py-0.5 text-xs font-medium rounded-full border cursor-pointer transition-colors ${isSpeaking ? 'bg-[var(--accent)] text-white border-transparent' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--accent)]'}" title="用瀏覽器語音確認漢字發音">
+                        ${isSpeaking ? '■' : '🔊'}
+                      </button>
+                    </div>
                   </div>
                   <div class="text-base md:text-lg leading-loose font-medium">${line.ruby}</div>
                   <div class="zh-line text-xs text-[var(--muted-foreground)] transition-all">${escapeHtml(line.zh)}</div>
@@ -2409,6 +2462,27 @@
 
       container.querySelectorAll(".rate-btn").forEach(btn => {
         btn.addEventListener("click", () => { state.speechRate = Number(btn.dataset.rate); renderDetail(); });
+      });
+
+      const ytSaveBtn = document.getElementById("yt-url-save");
+      if (ytSaveBtn) ytSaveBtn.addEventListener("click", () => {
+        const val = document.getElementById("yt-url-input").value.trim();
+        if (val) state.ytUrls[song.id] = val;
+        else delete state.ytUrls[song.id];
+        saveProgress();
+        renderDetail();
+      });
+
+      container.querySelectorAll(".yt-time-input").forEach(inp => {
+        inp.addEventListener("change", () => {
+          const idx = inp.dataset.timeIdx;
+          const val = inp.value.trim();
+          if (!state.ytTimes[song.id]) state.ytTimes[song.id] = {};
+          if (val) state.ytTimes[song.id][idx] = val;
+          else delete state.ytTimes[song.id][idx];
+          saveProgress();
+          renderDetail();
+        });
       });
 
       const stopBtn = document.getElementById("stop-speech-btn");
