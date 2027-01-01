@@ -1921,8 +1921,6 @@
       state.quizDone = false;
     }
 
-    const YT_TIMES_VERSION = 2;
-
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       if (saved.mastered) state.mastered = saved.mastered;
@@ -1936,23 +1934,6 @@
         });
         state.ytUrls = mergedUrls;
       }
-      if (saved.ytTimes && typeof saved.ytTimes === "object") {
-        const isLegacy = Number(saved.ytTimesVer || 0) < YT_TIMES_VERSION;
-        Object.keys(saved.ytTimes).forEach(sid => {
-          const savedSongTimes = saved.ytTimes[sid];
-          if (!savedSongTimes || typeof savedSongTimes !== "object") return;
-          const base = { ...(state.ytTimes[sid] || {}) };
-          Object.keys(savedSongTimes).forEach(idxKey => {
-            const rawVal = String(savedSongTimes[idxKey] || "").trim();
-            const sec = parseTimeToSec(rawVal);
-            if (sec === null) return;
-            // Discard bogus 0:00 entries from legacy versions for non-opening sections
-            if (isLegacy && Number(idxKey) > 0 && sec === 0) return;
-            base[idxKey] = rawVal;
-          });
-          state.ytTimes[sid] = base;
-        });
-      }
     } catch (_) {}
 
     function saveProgress() {
@@ -1961,9 +1942,7 @@
           mastered: state.mastered,
           stepChecks: state.stepChecks,
           customLyrics: state.customLyrics,
-          ytUrls: state.ytUrls,
-          ytTimes: state.ytTimes,
-          ytTimesVer: YT_TIMES_VERSION
+          ytUrls: state.ytUrls
         }));
       } catch (_) {}
     }
@@ -2179,7 +2158,7 @@
     }
 
     function getSongTimedEntries(songId) {
-      const times = state.ytTimes[songId] || {};
+      const times = DEFAULT_YT_TIMES[songId] || {};
       return Object.keys(times)
         .map(k => ({ idx: Number(k), sec: parseTimeToSec(times[k]) }))
         .filter(e => e.sec !== null)
@@ -2187,6 +2166,25 @@
     }
 
     let ytSeekFallbackTimer = null;
+    let ytPopupWin = null;
+
+    function stopLyricPlayback() {
+      ytPendingAction = null;
+      ytVerifySeekTarget = null;
+      state.embedAutoplay = false;
+      if (ytSeekFallbackTimer) { clearTimeout(ytSeekFallbackTimer); ytSeekFallbackTimer = null; }
+      stopSpeech();
+      updateSpeechButtonsUI();
+      if (ytPlayer && ytPlayerReady && typeof ytPlayer.pauseVideo === "function") {
+        try { ytPlayer.pauseVideo(); } catch (_) {}
+      }
+      if (ytPopupWin && !ytPopupWin.closed) {
+        try { ytPopupWin.close(); } catch (_) {}
+      }
+      ytPopupWin = null;
+      updatePlayPauseBtnUI(2);
+      setYtStatusMsg("");
+    }
 
     function executeSeekAndPlay(sec, origIdx) {
       if (!ytPlayer || !ytPlayerReady) return false;
@@ -2240,7 +2238,8 @@
       if (!location.protocol.startsWith("http")) {
         const url = vid ? `https://www.youtube.com/watch?v=${vid}&t=${targetSec}s` : getYtUrl(song);
         const pop = window.open(url, "yt_mini_player", "width=480,height=340,resizable=yes,scrollbars=no");
-        if (!pop) window.open(url, "_blank", "noopener,noreferrer");
+        if (pop) ytPopupWin = pop;
+        else window.open(url, "_blank", "noopener,noreferrer");
         return;
       }
 
@@ -2617,7 +2616,7 @@
         const ytUrl = getYtUrl(song);
         const savedYtInput = state.ytUrls[song.id] || "";
         const savedYtId = extractYtId(savedYtInput);
-        const songTimes = state.ytTimes[song.id] || {};
+        const songTimes = DEFAULT_YT_TIMES[song.id] || {};
         const isHttp = location.protocol.startsWith("http");
         bodyHtml = `
           <div class="p-4 md:p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
@@ -2626,7 +2625,7 @@
               <div id="lyrics-toolbar-hint" class="text-xs text-[var(--muted-foreground)]">
                 ${state.onlyEssential && hasEssential
                   ? `已篩選 <strong>${essentialLines.length} / ${song.lyrics.length}</strong> 段必背精華`
-                  : `點擊各段 <strong>▶ 秒數</strong> 立即跳播對應歌詞，也可點 <strong>⏱</strong> 微調時間軸`}
+                  : `點擊各段 <strong>▶ 播放</strong> 立即跳播對應歌詞，點 <strong>⏹ 停止</strong> 暫停播放`}
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button id="toggle-essential" type="button" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-[var(--border)] cursor-pointer ${state.onlyEssential ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] text-[var(--foreground)]'}">
@@ -2677,8 +2676,7 @@
                         `).join("")}
                       </div>
                     </div>
-                    <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)] pt-1">
-                      <button id="yt-reset-times" type="button" class="underline hover:text-[var(--foreground)] cursor-pointer" title="將本曲各段秒數還原為預設時間軸">↺ 還原預設秒數</button>
+                    <div class="flex items-center justify-end gap-2 text-[var(--muted-foreground)] pt-1">
                       <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--foreground)]">YouTube 開啟</a>
                     </div>
                   </div>
@@ -2686,7 +2684,7 @@
                   <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5 text-xs">
                     <div class="font-bold text-sm text-[var(--foreground)]">🎬 同步播放器（本機離線模式）</div>
                     <p class="text-[var(--muted-foreground)] leading-relaxed">
-                      目前是本機 <code class="font-mono">file://</code> 雙擊開啟。YouTube 官方規定必須在 <strong>GitHub Pages（https://）</strong> 或 <strong>本機伺服器（http://localhost）</strong> 下才能內嵌播放；本機模式下點右側各段 <strong>▶ 秒數</strong> 仍可直接跳至 YouTube 對應秒數播放！
+                      目前是本機 <code class="font-mono">file://</code> 雙擊開啟。YouTube 官方規定必須在 <strong>GitHub Pages（https://）</strong> 或 <strong>本機伺服器（http://localhost）</strong> 下才能內嵌播放；本機模式下點右側各段 <strong>▶ 播放</strong> 仍可直接跳至 YouTube 對應段落！
                     </p>
                     <div class="flex flex-wrap gap-2">
                       <button id="yt-popout-btn" type="button" class="px-3 py-1.5 font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">↗ 浮動小窗播放</button>
@@ -2713,9 +2711,7 @@
                   const hiddenByEssential = state.onlyEssential && hasEssential && !ess;
                   const isSpeaking = state.speakingIdx === origIdx;
                   const isActive = state.ytActiveOrigIdx === origIdx;
-                  const tVal = songTimes[origIdx] || "";
-                  const sec = parseTimeToSec(tVal);
-                  const hasTime = savedYtId && sec !== null;
+                  const sec = parseTimeToSec(songTimes[origIdx] || "") || 0;
                   return `
                   <div data-orig-idx="${origIdx}" data-essential="${ess ? '1' : '0'}" class="lyric-card ${hiddenByEssential ? 'hidden' : ''} p-3.5 rounded-xl bg-[var(--background)] border ${isActive ? 'ring-2 ring-[var(--primary)] bg-[var(--secondary)]/50 border-[var(--primary)]' : (isSpeaking ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/30' : (ess ? 'border-[var(--primary)]/50' : 'border-[var(--border)]'))} space-y-1.5 transition-all">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2725,10 +2721,11 @@
                         <span class="playing-badge ${isActive ? '' : 'hidden'} px-1.5 py-0.5 text-xs font-semibold rounded bg-rose-600 text-white">♪ 播放中</span>
                       </div>
                       <div class="flex flex-wrap items-center gap-1">
-                        <input type="text" data-time-idx="${origIdx}" value="${escapeHtml(tVal)}" placeholder="mm:ss" title="開始時間（例如 1:23）" class="yt-time-input w-[54px] px-1 py-0.5 text-xs font-mono text-center rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]" />
-                        ${isHttp && savedYtId ? `<button type="button" data-stamp-idx="${origIdx}" class="yt-stamp-btn px-2 py-0.5 text-xs font-medium rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer" title="一鍵抓取播放器目前的秒數">⏱</button>` : ''}
-                        <button type="button" data-jump-sec="${sec !== null ? sec : 0}" data-orig-idx="${origIdx}" class="yt-jump-btn inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-600 text-white hover:bg-rose-700 cursor-pointer transition-colors" title="直接跳轉播放此段">
-                          ▶${hasTime ? ` ${escapeHtml(tVal)}` : ' 播放'}
+                        <button type="button" data-jump-sec="${sec}" data-orig-idx="${origIdx}" class="yt-jump-btn inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-600 text-white hover:bg-rose-700 cursor-pointer transition-colors" title="直接跳轉播放此段">
+                          ▶ 播放
+                        </button>
+                        <button type="button" data-orig-idx="${origIdx}" class="yt-stop-btn inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer transition-colors" title="停止播放">
+                          ⏹ 停止
                         </button>
                         <button type="button" data-orig-idx="${origIdx}" class="speak-btn px-2 py-0.5 text-xs font-medium rounded-full border cursor-pointer transition-colors ${isSpeaking ? 'bg-[var(--accent)] text-white border-transparent' : 'bg-[var(--card)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--accent)]'}" title="語音確認漢字讀音">
                           ${isSpeaking ? '■' : '🔊'}
@@ -3010,7 +3007,7 @@
         if (hintEl) {
           hintEl.innerHTML = state.onlyEssential && hasEss
             ? `已篩選 <strong>${essCount} / ${song.lyrics.length}</strong> 段必背精華`
-            : `點擊各段 <strong>▶ 秒數</strong> 立即跳播對應歌詞，也可點 <strong>⏱</strong> 微調時間軸`;
+            : `點擊各段 <strong>▶ 播放</strong> 立即跳播對應歌詞，點 <strong>⏹ 停止</strong> 暫停播放`;
         }
       });
 
@@ -3039,11 +3036,14 @@
       container.querySelectorAll(".yt-jump-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const origIdx = Number(btn.dataset.origIdx);
-          const card = btn.closest(".lyric-card");
-          const inp = card ? card.querySelector(".yt-time-input") : null;
-          const liveParsed = inp ? parseTimeToSec(inp.value) : null;
-          const sec = liveParsed !== null ? liveParsed : (Number(btn.dataset.jumpSec) || 0);
+          const sec = Number(btn.dataset.jumpSec) || 0;
           jumpToLyricSection(song, sec, origIdx);
+        });
+      });
+
+      container.querySelectorAll(".yt-stop-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          stopLyricPlayback();
         });
       });
 
@@ -3100,47 +3100,6 @@
           });
         });
       });
-      container.querySelectorAll(".yt-stamp-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          if (!ytPlayer || !ytPlayerReady || typeof ytPlayer.getCurrentTime !== "function") {
-            setYtStatusMsg("請等播放器載入完成後再抓取秒數。");
-            return;
-          }
-          const idx = btn.dataset.stampIdx;
-          const formatted = formatSec(ytPlayer.getCurrentTime());
-          if (!state.ytTimes[song.id]) state.ytTimes[song.id] = {};
-          state.ytTimes[song.id][idx] = formatted;
-          saveProgress();
-          const inp = container.querySelector(`.yt-time-input[data-time-idx="${idx}"]`);
-          if (inp) inp.value = formatted;
-          const card = inp ? inp.closest(".lyric-card") : null;
-          const jBtn = card ? card.querySelector(".yt-jump-btn") : null;
-          if (jBtn) {
-            jBtn.dataset.jumpSec = String(parseTimeToSec(formatted) || 0);
-            jBtn.textContent = `▶ ${formatted}`;
-          }
-        });
-      });
-
-      const resetTimesBtn = document.getElementById("yt-reset-times");
-      if (resetTimesBtn) resetTimesBtn.addEventListener("click", () => {
-        state.ytTimes[song.id] = { ...(DEFAULT_YT_TIMES[song.id] || {}) };
-        saveProgress();
-        container.querySelectorAll(".yt-time-input").forEach(inp => {
-          const idx = inp.dataset.timeIdx;
-          const val = state.ytTimes[song.id][idx] || "";
-          inp.value = val;
-          const card = inp.closest(".lyric-card");
-          const jBtn = card ? card.querySelector(".yt-jump-btn") : null;
-          const sec = parseTimeToSec(val);
-          if (jBtn) {
-            jBtn.dataset.jumpSec = String(sec !== null ? sec : 0);
-            jBtn.textContent = sec !== null ? `▶ ${val}` : "▶ 播放";
-          }
-        });
-        setYtStatusMsg("已還原此曲預設時間軸。");
-      });
-
       if (state.activeTab === "lyrics") {
         mountYtPlayer(song);
       } else {
@@ -3154,26 +3113,6 @@
         else delete state.ytUrls[song.id];
         saveProgress();
         renderDetail();
-      });
-
-      container.querySelectorAll(".yt-time-input").forEach(inp => {
-        const syncInputTime = () => {
-          const idx = inp.dataset.timeIdx;
-          const val = inp.value.trim();
-          if (!state.ytTimes[song.id]) state.ytTimes[song.id] = {};
-          const parsed = parseTimeToSec(val);
-          if (val) state.ytTimes[song.id][idx] = val;
-          else delete state.ytTimes[song.id][idx];
-          saveProgress();
-          const card = inp.closest(".lyric-card");
-          const jBtn = card ? card.querySelector(".yt-jump-btn") : null;
-          if (jBtn) {
-            jBtn.dataset.jumpSec = String(parsed !== null ? parsed : 0);
-            jBtn.textContent = parsed !== null ? `▶ ${val}` : "▶ 播放";
-          }
-        };
-        inp.addEventListener("input", syncInputTime);
-        inp.addEventListener("change", syncInputTime);
       });
 
       const stopBtn = document.getElementById("stop-speech-btn");
