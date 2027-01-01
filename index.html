@@ -1820,14 +1820,6 @@
       23: { 0: "0:02", 1: "0:31", 2: "1:01", 3: "1:15", 4: "1:58", 5: "2:41", 6: "3:12" }
     };
 
-    function cloneDefaultYtTimes() {
-      const out = {};
-      Object.keys(DEFAULT_YT_TIMES).forEach(k => {
-        out[k] = { ...DEFAULT_YT_TIMES[k] };
-      });
-      return out;
-    }
-
     // State
     const STORAGE_KEY = "yoasobi_super_planet_progress_v1";
     let state = {
@@ -1858,7 +1850,6 @@
       stepChecks: {},
       customLyrics: {},
       ytUrls: { ...DEFAULT_YT_URLS },
-      ytTimes: cloneDefaultYtTimes(),
       embedStartSec: null,
       embedAutoplay: false,
       showEmbed: true,
